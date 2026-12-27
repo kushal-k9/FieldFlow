@@ -339,8 +339,9 @@ publishing ports 5433/8000 publicly.
 every push.
 
 1. Backend: Render dashboard > New > Blueprint > pick this repository and set "Blueprint Path" to
-   [`backend/render.yaml`](backend/render.yaml). Render creates the API and PostgreSQL, generates `JWT_SECRET_KEY`,
-   and asks once for `GROQ_API_KEY`.
+   [`backend/render.yaml`](backend/render.yaml). Render creates the API, generates `JWT_SECRET_KEY`, and asks once
+   for `GROQ_API_KEY` and `DATABASE_URL` (a free PostgreSQL from [Neon](https://neon.tech) works; use its direct
+   connection string).
 2. Frontend: Netlify > Add new site > Import an existing project > pick this repository and set "Base directory" to
    `frontend`. The rest comes from [`frontend/netlify.toml`](frontend/netlify.toml).
 
