@@ -345,7 +345,7 @@ every push.
 2. Frontend: Netlify > Add new site > Import an existing project > pick this repository and set "Base directory" to
    `frontend`. The rest comes from [`frontend/netlify.toml`](frontend/netlify.toml).
 
-The Netlify site proxies `/api/*` to `https://fieldflow-api.onrender.com`. If the Render service gets a different
+The Netlify site proxies `/api/*` to `https://fieldflow-api-nbus.onrender.com`. If the Render service gets a different
 name, update `VITE_BACKEND_URL` in `frontend/netlify.toml`. The blueprint loads the demo data (`SEED_DEMO`) and uses
 browser speech instead of Kokoro, which does not fit in the free plan's memory.
 

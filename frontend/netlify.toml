@@ -17,7 +17,7 @@
   #   - the live-events WebSocket, which connects to the API directly because
   #     Netlify does not proxy WebSockets
   # Not a secret. No trailing slash.
-  VITE_BACKEND_URL = "https://fieldflow-api.onrender.com"
+  VITE_BACKEND_URL = "https://fieldflow-api-nbus.onrender.com"
 
 # Client-side routing: serve the app for any path that is not a file.
 # The /api proxy rule is written to dist/_redirects by the build and takes
