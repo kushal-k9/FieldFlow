@@ -1,0 +1,55 @@
+# Full stack:  docker compose up --build   ->  http://localhost:8080
+# Database only (for local dev):  docker compose up -d db
+# Smaller backend image without Kokoro:  INSTALL_TTS=false docker compose up --build
+
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: fieldflow-db
+    environment:
+      POSTGRES_USER: fieldflow
+      POSTGRES_PASSWORD: fieldflow
+      POSTGRES_DB: fieldflow
+    ports:
+      - "5433:5432"   # 5433 on the host avoids clashing with a locally installed PostgreSQL
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fieldflow -d fieldflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      args:
+        INSTALL_TTS: ${INSTALL_TTS:-true}
+    container_name: fieldflow-backend
+    env_file:
+      - path: ./backend/.env   # JWT_SECRET_KEY, GROQ_API_KEY, ...
+        required: true
+    environment:
+      # Inside the Docker network the database host is "db", not localhost.
+      DATABASE_URL: postgresql+psycopg://fieldflow:fieldflow@db:5432/fieldflow
+      CORS_ORIGINS: http://localhost:8080,http://localhost:5173
+    ports:
+      - "8000:8000"   # Swagger at http://localhost:8000/docs (also used by the Vite dev proxy)
+    volumes:
+      - model-cache:/app/.cache   # keeps the downloaded Kokoro model between restarts
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    container_name: fieldflow-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  model-cache:

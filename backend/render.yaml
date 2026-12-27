@@ -1,0 +1,76 @@
+# Render Blueprint for the FieldFlow backend: API and Postgres.
+#
+# Deploy: Render dashboard > New > Blueprint > pick this repository and set
+# "Blueprint Path" to backend/render.yaml. Render then creates everything below
+# and redeploys the API on every push that touches backend/.
+#
+# All paths in this file are relative to the repository root, not to backend/.
+
+databases:
+  - name: fieldflow-db
+    # Free Postgres is deleted after 30 days, and Render allows only one free
+    # database per workspace. Use basic-256mb or larger to keep data.
+    plan: free
+    region: singapore
+    databaseName: fieldflow
+    user: fieldflow
+    postgresMajorVersion: "17"
+
+services:
+  - type: web
+    # The public address becomes https://<name>.onrender.com. If you rename this
+    # (or Render adds a suffix because the name is taken), update
+    # VITE_BACKEND_URL in frontend/netlify.toml to match.
+    name: fieldflow-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    # Runs migrations, then the API on Render's $PORT.
+    dockerCommand: sh scripts/render-start.sh
+    healthCheckPath: /api/health
+    buildFilter:
+      paths:
+        - backend/**
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      # Render hands out a postgresql:// URL; the app switches it to the psycopg driver.
+      - key: DATABASE_URL
+        fromDatabase:
+          name: fieldflow-db
+          property: connectionString
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: RATE_LIMIT_ENABLED
+        value: "true"
+      # Public demo: loads demo users, equipment, guides and tickets on first
+      # start. The demo password (FieldFlow123, including an admin account) is
+      # public, so remove this before storing real data.
+      - key: SEED_DEMO
+        value: "true"
+
+      # --- AI: Groq (speech-to-text + LLM) ---
+      # Secret: Render asks for this once when the Blueprint is first applied.
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_STT_MODEL
+        value: whisper-large-v3-turbo
+      - key: GROQ_LLM_MODEL
+        value: openai/gpt-oss-120b
+
+      # --- Text-to-speech ---
+      # Kokoro needs about 1 GB of RAM and the free plan has 512 MB, so replies
+      # are spoken by the browser. On a plan with 2 GB or more, set
+      # INSTALL_TTS to "true" and TTS_PROVIDER to "kokoro".
+      # INSTALL_TTS is read at image build time (Render passes environment
+      # variables to the Docker build as build args).
+      - key: INSTALL_TTS
+        value: "false"
+      - key: TTS_PROVIDER
+        value: none
+
+      # CORS_ORIGINS is not set on purpose: the browser reaches the API through
+      # Netlify's /api proxy (same origin), and the live-events WebSocket is
+      # authenticated by the user's token rather than by origin.

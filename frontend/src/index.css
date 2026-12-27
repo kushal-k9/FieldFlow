@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+/* Design tokens: warm "paper" surfaces, charcoal ink, one safety-orange accent. */
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  --color-paper: #f5f3ee;
+  --color-paper-dark: #ece9e1;
+  --color-card: #fffefb;
+  --color-line: #e3dfd5;
+  --color-line-strong: #cfc9bc;
+  --color-ink: #1d1d1b;
+  --color-ink-soft: #4a4843;
+  --color-muted: #77736b;
+  --color-night: #1f2421;
+  --color-night-soft: #2b312d;
+  --color-accent: #e8590c;
+  --color-accent-dark: #c2410c;
+  --color-accent-wash: #fdf0e7;
+
+  /* Chart series: validated categorical slots 1 and 2 */
+  --color-series-1: #257de0;
+  --color-series-2: #f47230;
+
+  --animate-rise: rise 0.35s ease-out both;
+  --animate-ripple: ripple 1.8s ease-out infinite;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes ripple {
+  0% { transform: scale(1); opacity: 0.45; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+
+body {
+  @apply bg-paper font-sans text-ink antialiased;
+  font-feature-settings: "ss02";
+}
+
+::selection {
+  background: #f9d6bf;
+}
+
+/* Reusable bits that would otherwise repeat long class strings everywhere. */
+@layer components {
+  .label-caps {
+    @apply text-[11px] font-semibold tracking-[0.08em] text-muted uppercase;
+  }
+  .card {
+    @apply rounded-xl border border-line bg-card;
+  }
+  .field {
+    @apply w-full rounded-lg border border-line-strong bg-white px-3 py-2 text-sm text-ink
+      placeholder:text-muted/70 outline-none transition
+      focus:border-ink focus:ring-2 focus:ring-ink/10;
+  }
+  .code-tag {
+    @apply rounded bg-paper-dark px-1.5 py-0.5 font-mono text-[12px] font-medium text-ink-soft;
+  }
+}

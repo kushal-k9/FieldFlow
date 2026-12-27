@@ -1,0 +1,38 @@
+# Netlify configuration for the FieldFlow frontend.
+#
+# Deploy: Netlify > Add new site > Import an existing project > pick this
+# repository and set "Base directory" to frontend. Everything else is read from
+# this file, and Netlify rebuilds on every push.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+  # Public address of the Render API (the web service in backend/render.yaml).
+  # The build uses it for two things:
+  #   - a proxy rule so /api/* on this site is forwarded to the API, which keeps
+  #     the browser on one origin (no CORS setup)
+  #   - the live-events WebSocket, which connects to the API directly because
+  #     Netlify does not proxy WebSockets
+  # Not a secret. No trailing slash.
+  VITE_BACKEND_URL = "https://fieldflow-api.onrender.com"
+
+# Client-side routing: serve the app for any path that is not a file.
+# The /api proxy rule is written to dist/_redirects by the build and takes
+# precedence over this one.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"

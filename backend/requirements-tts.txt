@@ -1,0 +1,11 @@
+# Optional: local Kokoro-82M text-to-speech.
+# Needs Python 3.10-3.12 and installs PyTorch (~1 GB on CPU). Without it, the app
+# falls back to the browser's speech synthesis automatically.
+#
+# CPU-only PyTorch (much smaller than the default CUDA build):
+#   pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+#   pip install -r requirements-tts.txt
+# (Kokoro uses torch.jit.script, which newer PyTorch releases removed - keep 2.8.)
+# Linux/Docker also needs: apt-get install espeak-ng
+#   pip install https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+kokoro==0.9.4
